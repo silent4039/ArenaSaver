@@ -1,0 +1,142 @@
+# ============================================================
+#  ArenaSaver - by Silent
+#  Three nested squares per arena:
+#    Zone 1 = inner square   Zone 2 = middle ring   Zone 3 = outer ring
+#  Every zone covers the FULL world height (min Y -> max Y).
+#  A block/player belongs to the innermost zone that contains it.
+#  All text uses MiniMessage: https://docs.advntr.dev/minimessage/format
+# ============================================================
+
+database:
+  # SQLITE (file in the plugin folder, zero setup) or MYSQL
+  type: SQLITE
+  sqlite-file: arenas.db
+  table-prefix: "arenasaver_"
+  mysql:
+    host: localhost
+    port: 3306
+    database: arenasaver
+    username: root
+    password: ""
+    use-ssl: false
+    pool-size: 4
+
+wand:
+  material: BLAZE_ROD
+  name: "<gradient:#ff6b6b:#feca57><bold>ArenaSaver Wand</bold></gradient>"
+  lore:
+    - "<gray>Left-click a block: <white>position 1"
+    - "<gray>Right-click a block: <white>position 2"
+    - "<dark_gray>Selections always use the full Y height."
+
+# Used when a new arena is created. Each arena can be changed later in /arenasaver panel
+defaults:
+  auto-reset: true
+  reset-interval-minutes: 10
+  zones:
+    1:
+      display-name: "<green>Zone 1 (Inner)"
+      pvp: true
+      swords-only: false
+      place: true
+      break: true
+      reset: true
+    2:
+      display-name: "<yellow>Zone 2 (Sword ring)"
+      pvp: true
+      # true = only direct melee hits with a sword count here (no crystals, bows, maces, axes)
+      swords-only: true
+      place: false
+      break: false
+      reset: true
+    3:
+      display-name: "<red>Zone 3 (Outer)"
+      pvp: true
+      swords-only: false
+      place: true
+      break: true
+      reset: true
+
+reset:
+  # Main-thread time the plugin may spend placing blocks each tick (ms).
+  # 50ms = one full tick. 3-5 keeps TPS at 20 even on big arenas.
+  max-ms-per-tick: 4
+  # How many chunks are loaded / scanned at the same time
+  parallel-chunks: 4
+  # Background threads used to compress and compare snapshots (needs restart)
+  worker-threads: 2
+  # Seconds before an auto reset when a global warning is broadcast
+  warnings: [300, 120, 60, 30, 10, 5, 4, 3, 2, 1]
+  broadcast:
+    warnings: true
+    start: true
+    done: true
+  sounds:
+    enabled: true
+    warning: "block.note_block.pling"
+    done: "entity.player.levelup"
+  # Remove these entities inside the arena after a reset (Minecraft entity ids)
+  clear-entities:
+    enabled: true
+    types: [item, arrow, spectral_arrow, experience_orb, falling_block, tnt, end_crystal]
+  # Teleport players up if a restored block ends up inside them
+  rescue-stuck-players: true
+
+protection:
+  # Players with arenasaver.bypass only ignore zone rules while in creative mode
+  bypass-requires-creative: true
+  deny-message-cooldown-ms: 1500
+
+messages:
+  prefix: "<dark_gray>[<gradient:#ff6b6b:#feca57>ArenaSaver</gradient><dark_gray>] "
+  no-permission: "<prefix><red>You don't have permission to do that."
+  player-only: "<prefix><red>Only players can use this."
+  unknown-arena: "<prefix><red>No arena called <white><arena></white>."
+  arena-exists: "<prefix><red>An arena called <white><arena></white> already exists."
+  invalid-name: "<prefix><red>Names can only use letters, numbers, _ and - (max 32)."
+  arena-created: "<prefix><green>Arena <white><arena></white> created. Grab the wand with <white>/arenasaver wand</white> and set zones 1, 2 and 3."
+  arena-deleted: "<prefix><green>Arena <white><arena></white> deleted."
+  wand-given: "<prefix><green>Here's your wand. Left-click = pos1, right-click = pos2."
+  pos1: "<prefix><gray>Position <white>1</white> set to <white><x>, <z></white> <dark_gray>(Y <miny> → <maxy>)"
+  pos2: "<prefix><gray>Position <white>2</white> set to <white><x>, <z></white> <dark_gray>(Y <miny> → <maxy>) <gray>Size: <white><size>"
+  need-selection: "<prefix><red>Select two corners with the wand first."
+  selection-world-mismatch: "<prefix><red>Your selection is in a different world than this arena."
+  zone-set: "<prefix><green>Zone <white><zone></white> of <white><arena></white> set (<size>). Run <white>/arenasaver save <arena></white> once it's built."
+  zone-nesting-warning: "<prefix><yellow>Heads up: zone <zone> isn't fully inside zone <outer>."
+  zone-flag-set: "<prefix><gray>Zone <white><zone></white> <white><flag></white> → <value>"
+  snapshot-saving: "<prefix><gray>Saving snapshot of <white><arena></white>... <dark_gray>(async)"
+  snapshot-saved: "<prefix><green>Snapshot of <white><arena></white> saved: <white><chunks></white> chunks in <white><duration></white>."
+  snapshot-failed: "<prefix><red>Snapshot failed: <white><error>"
+  no-snapshot: "<prefix><red><white><arena></white> has no snapshot yet. Use <white>/arenasaver save <arena></white>."
+  no-zones: "<prefix><red><white><arena></white> has no zones set yet."
+  already-resetting: "<prefix><red><white><arena></white> is already resetting."
+  reset-requested: "<prefix><gray>Resetting <white><arena></white>..."
+  reset-which: "<prefix><red>Which arena? <white>/arenasaver reset <name|all>"
+  interval-set: "<prefix><green>Auto reset of <white><arena></white> set to every <white><time></white>."
+  auto-reset-toggled: "<prefix><gray>Auto reset of <white><arena></white>: <value>"
+  reloaded: "<prefix><green>Config reloaded."
+  showing-zones: "<prefix><gray>Showing zone borders of <white><arena></white> for 15 seconds."
+  deny-place: "<prefix><red>You can't place blocks here."
+  deny-break: "<prefix><red>You can't break blocks here."
+  deny-pvp: "<prefix><red>PvP is disabled here."
+  deny-swords-only: "<prefix><red>Only sword hits count in this ring."
+  broadcast-warning: "<prefix><gold>⚠ <yellow>Arena <white><arena></white> resets in <white><time></white>!"
+  broadcast-start: "<prefix><gold>⟳ <yellow>Arena <white><arena></white> is resetting now..."
+  broadcast-done: "<prefix><green>✔ Arena <white><arena></white> has been reset! <dark_gray>(<changed> blocks, <duration>)"
+  list-header: "<prefix><gray>Arenas (<white><count></white>):"
+  list-entry: "<dark_gray> • <white><arena></white> <gray>in <white><world></white> <dark_gray>| <gray>auto: <auto> <dark_gray>| <gray>next: <white><time>"
+  enabled: "<green>ON"
+  disabled: "<red>OFF"
+  help:
+    - "<gradient:#ff6b6b:#feca57><bold>ArenaSaver</bold></gradient> <dark_gray>- <gray>commands"
+    - "<white>/arenasaver panel [arena]</white> <gray>- setup GUI (zones, rules, auto reset time)"
+    - "<white>/arenasaver reset [arena|all]</white> <gray>- reset now"
+    - "<white>/arenasaver wand</white> <gray>- selection wand"
+    - "<white>/arenasaver create <name></white> <gray>- new arena in your world"
+    - "<white>/arenasaver setzone <arena> <1|2|3></white> <gray>- zone from wand selection"
+    - "<white>/arenasaver save <arena></white> <gray>- save the arena as it looks now"
+    - "<white>/arenasaver interval <arena> <minutes></white> <gray>- auto reset time"
+    - "<white>/arenasaver toggle <arena></white> <gray>- auto reset on/off"
+    - "<white>/arenasaver flag <arena> <zone> <pvp|swords-only|place|break|reset> <true|false></white>"
+    - "<white>/arenasaver show <arena></white> <gray>- show zone borders"
+    - "<white>/arenasaver info|list|delete|reload</white>"

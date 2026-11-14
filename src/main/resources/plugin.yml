@@ -1,0 +1,24 @@
+name: ArenaSaver
+version: '${project.version}'
+main: me.silent.arenasaver.ArenaSaverPlugin
+api-version: '1.21'
+author: Silent
+description: Three-zone PvP arenas with async snapshot resets.
+libraries:
+  - com.zaxxer:HikariCP:${hikari.version}
+
+commands:
+  arenasaver:
+    description: ArenaSaver main command
+    usage: /arenasaver help
+    aliases: [asaver, arenas]
+
+permissions:
+  arenasaver.admin:
+    description: Full access to every ArenaSaver command and the panel.
+    default: op
+    children:
+      arenasaver.bypass: true
+  arenasaver.bypass:
+    description: Bypass zone build rules (needs creative mode unless disabled in config).
+    default: op
