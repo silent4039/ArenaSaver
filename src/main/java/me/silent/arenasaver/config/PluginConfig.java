@@ -78,6 +78,10 @@ public final class PluginConfig {
     public void load() {
         plugin.reloadConfig();
         FileConfiguration c = plugin.getConfig();
+        // add any keys introduced by plugin updates to an existing config.yml (comments are kept)
+        c.options().copyDefaults(true);
+        c.set("protection.bypass-requires-creative", null); // removed option
+        plugin.saveConfig();
 
         dbType = c.getString("database.type", "SQLITE").toUpperCase(Locale.ROOT);
         sqliteFile = c.getString("database.sqlite-file", "arenas.db");
