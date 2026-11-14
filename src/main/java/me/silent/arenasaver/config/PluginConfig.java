@@ -67,7 +67,6 @@ public final class PluginConfig {
     private boolean rescueStuckPlayers;
 
     // protection
-    private boolean bypassRequiresCreative;
     private long denyCooldownMs;
 
     private ConfigurationSection messages;
@@ -127,7 +126,6 @@ public final class PluginConfig {
         }
         rescueStuckPlayers = c.getBoolean("reset.rescue-stuck-players", true);
 
-        bypassRequiresCreative = c.getBoolean("protection.bypass-requires-creative", true);
         denyCooldownMs = c.getLong("protection.deny-message-cooldown-ms", 1500);
 
         messages = c.getConfigurationSection("messages");
@@ -306,10 +304,6 @@ public final class PluginConfig {
 
     public boolean rescueStuckPlayers() {
         return rescueStuckPlayers;
-    }
-
-    public boolean bypassRequiresCreative() {
-        return bypassRequiresCreative;
     }
 
     public long denyCooldownMs() {

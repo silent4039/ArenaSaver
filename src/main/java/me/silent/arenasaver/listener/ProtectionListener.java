@@ -3,7 +3,6 @@ package me.silent.arenasaver.listener;
 import me.silent.arenasaver.ArenaSaverPlugin;
 import me.silent.arenasaver.arena.ArenaManager;
 import me.silent.arenasaver.arena.ZoneHit;
-import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -63,9 +62,9 @@ public final class ProtectionListener implements Listener {
         return arenas().zoneAt(b.getWorld(), b.getX(), b.getZ());
     }
 
+    /** Op, creative or permissions alone never bypass: only /arenasaver bypass does. */
     private boolean bypass(Player p) {
-        if (!p.hasPermission("arenasaver.bypass")) return false;
-        return !plugin.cfg().bypassRequiresCreative() || p.getGameMode() == GameMode.CREATIVE;
+        return plugin.isBypassing(p.getUniqueId());
     }
 
     private void deny(Player p, String key) {
@@ -277,5 +276,6 @@ public final class ProtectionListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         lastDeny.remove(e.getPlayer().getUniqueId());
+        plugin.setBypassing(e.getPlayer().getUniqueId(), false);
     }
 }

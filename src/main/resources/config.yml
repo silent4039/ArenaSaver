@@ -83,8 +83,8 @@ reset:
   rescue-stuck-players: true
 
 protection:
-  # Players with arenasaver.bypass only ignore zone rules while in creative mode
-  bypass-requires-creative: true
+  # Nobody ignores the zone rules (not ops, not creative) unless they turn on
+  # /arenasaver bypass (server ops only). It turns off again when they log out.
   deny-message-cooldown-ms: 1500
 
 messages:
@@ -115,6 +115,8 @@ messages:
   interval-set: "<prefix><green>Auto reset of <white><arena></white> set to every <white><time></white>."
   auto-reset-toggled: "<prefix><gray>Auto reset of <white><arena></white>: <value>"
   reloaded: "<prefix><green>Config reloaded."
+  bypass-on: "<prefix><gold>Bypass <green>ON</green><gray> - you can place and break in every zone. Run <white>/arenasaver bypass</white> again to turn it off."
+  bypass-off: "<prefix><gold>Bypass <red>OFF</red><gray> - zone rules apply to you again."
   showing-zones: "<prefix><gray>Showing zone borders of <white><arena></white> for 15 seconds."
   deny-place: "<prefix><red>You can't place blocks here."
   deny-break: "<prefix><red>You can't break blocks here."
@@ -131,6 +133,7 @@ messages:
     - "<gradient:#ff6b6b:#feca57><bold>ArenaSaver</bold></gradient> <dark_gray>- <gray>commands"
     - "<white>/arenasaver panel [arena]</white> <gray>- setup GUI (zones, rules, auto reset time)"
     - "<white>/arenasaver reset [arena|all]</white> <gray>- reset now"
+    - "<white>/arenasaver bypass</white> <gray>- toggle building in protected zones (ops)"
     - "<white>/arenasaver wand</white> <gray>- selection wand"
     - "<white>/arenasaver create <name></white> <gray>- new arena in your world"
     - "<white>/arenasaver setzone <arena> <1|2|3></white> <gray>- zone from wand selection"

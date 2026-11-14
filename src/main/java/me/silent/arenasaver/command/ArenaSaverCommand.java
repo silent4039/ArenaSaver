@@ -22,7 +22,7 @@ import java.util.Locale;
 
 public final class ArenaSaverCommand implements TabExecutor {
 
-    private static final List<String> SUBS = List.of("help", "panel", "reset", "wand", "create", "setzone", "save",
+    private static final List<String> SUBS = List.of("help", "panel", "reset", "bypass", "wand", "create", "setzone", "save",
             "interval", "toggle", "flag", "show", "info", "list", "delete", "reload");
 
     private final ArenaSaverPlugin plugin;
@@ -49,6 +49,7 @@ public final class ArenaSaverCommand implements TabExecutor {
         switch (sub) {
             case "panel", "gui", "menu" -> panel(sender, args);
             case "reset" -> reset(sender, args);
+            case "bypass" -> bypass(sender);
             case "wand" -> wand(sender);
             case "create" -> create(sender, args);
             case "setzone", "zone" -> setZone(sender, args);
@@ -108,6 +109,20 @@ public final class ArenaSaverCommand implements TabExecutor {
             }
         }
         plugin.snapshots().reset(target, sender);
+    }
+
+    private void bypass(CommandSender sender) {
+        if (!(sender instanceof Player p)) {
+            cfg().send(sender, "player-only");
+            return;
+        }
+        if (!p.isOp() || !p.hasPermission("arenasaver.bypass")) {
+            cfg().send(p, "no-permission");
+            return;
+        }
+        boolean now = !plugin.isBypassing(p.getUniqueId());
+        plugin.setBypassing(p.getUniqueId(), now);
+        cfg().send(p, now ? "bypass-on" : "bypass-off");
     }
 
     private void wand(CommandSender sender) {
@@ -322,7 +337,7 @@ public final class ArenaSaverCommand implements TabExecutor {
         if (!sender.hasPermission("arenasaver.admin")) return List.of();
         if (args.length == 1) return filter(SUBS, args[0]);
         String sub = args[0].toLowerCase(Locale.ROOT);
-        if (args.length == 2 && !sub.equals("create") && !sub.equals("wand") && !sub.equals("list") && !sub.equals("reload")) {
+        if (args.length == 2 && !sub.equals("create") && !sub.equals("wand") && !sub.equals("bypass") && !sub.equals("list") && !sub.equals("reload")) {
             List<String> names = new ArrayList<>(arenas().names());
             if (sub.equals("reset")) names.add("all");
             return filter(names, args[1]);

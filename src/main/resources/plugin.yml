@@ -20,5 +20,5 @@ permissions:
     children:
       arenasaver.bypass: true
   arenasaver.bypass:
-    description: Bypass zone build rules (needs creative mode unless disabled in config).
+    description: Allows /arenasaver bypass (the player must also be a server op).
     default: op

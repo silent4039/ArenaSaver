@@ -32,6 +32,7 @@ zone that contains it. All rules are per-zone toggles in the panel, and the defa
 | --- | --- |
 | `/arenasaver panel [arena]` | GUI: zones, per-zone rules, snapshot, auto reset on/off and time |
 | `/arenasaver reset [arena\|all]` | Reset now (no name = the arena you're standing in) |
+| `/arenasaver bypass` | Ops only: toggle placing/breaking in protected zones |
 | `/arenasaver wand` | Selection wand |
 | `/arenasaver create <name>` | New arena |
 | `/arenasaver setzone <arena> <1\|2\|3>` | Set a zone from your wand selection |
@@ -42,7 +43,9 @@ zone that contains it. All rules are per-zone toggles in the panel, and the defa
 | `/arenasaver show <arena>` | Particle borders for 15s (green / yellow / red) |
 | `/arenasaver info\|list\|delete\|reload` | Misc |
 
-`arenasaver.bypass` lets staff build in protected zones (only in creative unless changed in config).
+Zone rules apply to **everyone**, including ops and creative players. A server op can run
+`/arenasaver bypass` to place and break anywhere in the arena; run it again to turn it off
+(it also turns off on logout).
 
 ## How the lag-free reset works
 

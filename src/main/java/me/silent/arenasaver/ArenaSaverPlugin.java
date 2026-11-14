@@ -17,6 +17,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -34,6 +37,7 @@ public final class ArenaSaverPlugin extends JavaPlugin {
     private SnapshotService snapshots;
     private PanelManager panels;
     private ZoneVisualizer visualizer;
+    private final Set<UUID> bypassing = ConcurrentHashMap.newKeySet();
 
     @Override
     public void onEnable() {
@@ -111,6 +115,15 @@ public final class ArenaSaverPlugin extends JavaPlugin {
         } else if (isEnabled()) {
             getServer().getScheduler().runTask(this, task);
         }
+    }
+
+    public boolean isBypassing(UUID id) {
+        return bypassing.contains(id);
+    }
+
+    public void setBypassing(UUID id, boolean value) {
+        if (value) bypassing.add(id);
+        else bypassing.remove(id);
     }
 
     public PluginConfig cfg() {
